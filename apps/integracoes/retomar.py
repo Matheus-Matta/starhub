@@ -43,6 +43,7 @@ TAREFAS = {
     Tipo.ATIVAR_PEDIDOS: "apps.loja.tasks.ativar_pedidos",
     Tipo.REIMPORTAR_PEDIDOS: "apps.shopify.tasks.reimportar_pedidos_shopify",
     Tipo.EXPORTAR_RELATORIO: "apps.core.tasks.exportar_relatorio",
+    Tipo.FORMAS_PAGAMENTO: "apps.shopify.tasks.buscar_formas_pagamento_shopify",
 }
 # Tarefa de marketplace que nao e a do Shopify (a de TAREFAS): troca pela da plataforma.
 POR_PLATAFORMA = {
@@ -88,7 +89,7 @@ def argumentos(execucao):
                          Tipo.IMPORTAR_FRETE, Tipo.FRETE_CHECKOUT, Tipo.VERIFICAR_FRETE,
                          Tipo.IMPORTAR_SERVICOS, Tipo.EXPORTAR_SERVICOS,
                          Tipo.CPF_PEDIDOS, Tipo.ATIVAR_PEDIDOS, Tipo.REIMPORTAR_PEDIDOS,
-                         Tipo.EXPORTAR_RELATORIO):
+                         Tipo.EXPORTAR_RELATORIO, Tipo.FORMAS_PAGAMENTO):
         return caminho, (identificador,), {}
     reenvio = _reenvio(execucao)
     if reenvio is None:

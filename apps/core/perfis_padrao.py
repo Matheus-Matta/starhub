@@ -25,7 +25,7 @@ PEDIDOS = ["pedido", "itempedido", "pagamentopedido", "entregapedido"]
 CLIENTES = ["cliente", "clienteendereco"]
 CATALOGO = ["produto", "varianteproduto", "midiaproduto", "categoria", "tag", "tipovariante",
             "valorvariante", "valordavarianteproduto", "itembundle", "servico",
-            "categoriaservico"]
+            "categoriaservico", "formapagamento", "descontopagamento"]
 INTEGRACOES_ANTIGAS = [
     "saleschannel", "publicationpolicy", "publicationstate", "externalreference",
 ]

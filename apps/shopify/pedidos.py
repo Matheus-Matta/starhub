@@ -16,6 +16,7 @@ from apps.loja.services.extras_pedido import mesclar_extras
 from apps.loja.services.pedidos_ativos import ignorar_entrada
 from apps.loja.services.servicos_automaticos import completar as servicos_automaticos
 from apps.loja.totais import recalcular_totais
+from apps.shopify.formas_pagamento import aprender as aprender_forma
 from apps.shopify.pedidos_base import data, ids_do_pedido
 from apps.shopify.pedidos_cliente import cliente_do_pedido
 from apps.shopify.pedidos_cupons import gravar_cupons
@@ -118,6 +119,7 @@ def _importar(dados, loja):
     _campos_do_pedido(pedido, dados, externo, numero_externo)
     gravar_documento_do_cliente(pedido.cliente, documento(dados), dados.get("name") or "")
     aplicar_status(pedido, dados)
+    aprender_forma(dados, pedido.forma_pagamento_titulo)
     gravar_enderecos(pedido, dados)
     gravar_frete(pedido, dados)
     cupons = gravar_cupons(pedido, dados)

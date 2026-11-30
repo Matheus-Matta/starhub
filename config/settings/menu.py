@@ -15,6 +15,7 @@ STARHUB_MENU_ICONES = {
     "loja.servico": "sliders-horizontal",
     "loja.categoriaservico": "layout-grid",
     "loja.cupom": "wallet",
+    "loja.formapagamento": "wallet",
     "loja.avaliacao": "message-square-text",
     "logistica.tabelafrete": "truck",
     "loja.tipovariante": "layout-grid",

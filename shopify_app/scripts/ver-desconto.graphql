@@ -1,0 +1,22 @@
+# Lista os descontos automaticos da loja; o do StarHub aparece com appDiscountType
+# (npm run ver-desconto). Os nativos da Shopify vem sem esses campos.
+query VerDescontoPagamento {
+  automaticDiscountNodes(first: 50) {
+    nodes {
+      id
+      automaticDiscount {
+        ... on DiscountAutomaticApp {
+          title
+          status
+          startsAt
+          endsAt
+          discountClasses
+          appDiscountType {
+            functionId
+            title
+          }
+        }
+      }
+    }
+  }
+}

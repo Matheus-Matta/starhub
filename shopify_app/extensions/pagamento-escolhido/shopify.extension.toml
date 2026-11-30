@@ -1,0 +1,34 @@
+api_version = "2026-10"
+
+[[extensions]]
+name = "Pagamento escolhido"
+handle = "pagamento-escolhido"
+uid = "c8f01440-7282-d7d8-527a-64d18e2b83a976df17db"
+type = "ui_extension"
+
+  [[extensions.targeting]]
+  module = "./src/Checkout.jsx"
+  target = "purchase.checkout.payment-method-list.render-after"
+
+  # O mesmo metafield que a Function le: so para saber se ha item com desconto no
+  # carrinho e mostrar o convite ou o aviso.
+  [[extensions.metafields]]
+  namespace = "starhub"
+  key = "descontos_pagamento"
+
+  [extensions.capabilities]
+  # bloqueia o pagamento se o atributo e de outra forma que nao a escolhida.
+  block_progress = true
+
+  [extensions.settings]
+    [[extensions.settings.fields]]
+    key = "texto_convite"
+    type = "single_line_text_field"
+    name = "Convite (forma sem desconto escolhida)"
+    description = "Ex.: Pague com [formas] e ganhe desconto nos itens marcados. [formas] vira a lista."
+
+    [[extensions.settings.fields]]
+    key = "texto_aplicado"
+    type = "single_line_text_field"
+    name = "Aviso (forma com desconto escolhida)"
+    description = "Ex.: Desconto aplicado nos itens marcados."

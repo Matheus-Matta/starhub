@@ -1,0 +1,33 @@
+# "pagamento": handle do pagamento escolhido, gravado pela extensao pagamento-escolhido.
+# "descontosPagamento": regras do produto, vindas do StarHub
+# (apps/shopify/envio/produtos_descontos.py).
+query CartLinesDiscountsGenerateRunInput {
+  cart {
+    pagamento: attribute(key: "_starhub_pagamento") {
+      value
+    }
+    lines {
+      id
+      quantity
+      cost {
+        amountPerQuantity {
+          amount
+        }
+      }
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          id
+          product {
+            descontosPagamento: metafield(namespace: "starhub", key: "descontos_pagamento") {
+              jsonValue
+            }
+          }
+        }
+      }
+    }
+  }
+  discount {
+    discountClasses
+  }
+}

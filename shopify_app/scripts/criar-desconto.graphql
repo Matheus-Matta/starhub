@@ -1,0 +1,22 @@
+# Cria o desconto automatico que liga a Function desconto-pagamento ao checkout. Uma vez
+# por loja (npm run criar-desconto). Rodar de novo cria um segundo desconto: confira
+# antes com npm run ver-desconto.
+mutation CriarDescontoPagamento($desconto: DiscountAutomaticAppInput!) {
+  discountAutomaticAppCreate(automaticAppDiscount: $desconto) {
+    automaticAppDiscount {
+      discountId
+      title
+      status
+      discountClasses
+      combinesWith {
+        orderDiscounts
+        productDiscounts
+        shippingDiscounts
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}

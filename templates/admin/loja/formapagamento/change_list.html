@@ -1,0 +1,12 @@
+{% extends "admin/change_list.html" %}
+{% comment %}
+Formas de pagamento: os nomes vem dos pedidos da Shopify (apps/shopify/formas_pagamento.py).
+POST porque cria registros; a busca roda numa tarefa e abre a tela dela.
+{% endcomment %}
+{% block object-tools-items %}
+  {% if pode_buscar %}
+    <li><form method="post" action="{{ url_buscar }}">{% csrf_token %}
+      <button type="submit">{% icone "store" "icon-sm" %} Buscar na Shopify</button>
+    </form></li>
+  {% endif %}
+{% endblock %}

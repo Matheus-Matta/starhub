@@ -1,0 +1,99 @@
+{%- comment -%}
+  Preco em cada forma de pagamento com desconto, na pagina do produto. Le o metafield
+  starhub.descontos_pagamento (vem do StarHub) e faz a MESMA conta da Function do
+  checkout, em centavos inteiros:
+  - preco final: desconto = preco - valor (variacao mais barata que o valor: sem desconto)
+  - percentual: desconto = preco x pontos-base / 10000, divisao inteira (para baixo)
+  Se mudar aqui, mude em extensions/desconto-pagamento/src/regra.js e em assets/preco-pagamento.js.
+{%- endcomment -%}
+{%- liquid
+  assign regras = product.metafields.starhub.descontos_pagamento.value
+  assign variante = product.selected_or_first_available_variant
+-%}
+{%- if regras.size > 0 and variante -%}
+  <div
+    class="starhub-pagamento starhub-pagamento--{{ block.settings.estilo }} starhub-pagamento-{{ block.id }}"
+    data-starhub-pagamento
+    data-moeda="{{ cart.currency.iso_code }}"
+    data-modelo="{{ block.settings.modelo | escape }}"
+    data-selo-percentual="{{ block.settings.selo_percentual | escape }}"
+    data-selo-preco="{{ block.settings.selo_preco | escape }}"
+    {{ block.shopify_attributes }}
+  >
+    <script type="application/json" data-starhub-pagamento-precos>
+      { {%- for v in product.variants -%}"{{ v.id }}":{{ v.price }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }
+    </script>
+    {%- for regra in regras -%}
+      {%- liquid
+        assign valor = regra.valor | times: 100 | round
+        assign desconto = 0
+        if regra.tipo == 'percentual' and valor > 0 and valor < 10000
+          assign desconto = variante.price | times: valor | divided_by: 10000
+        elsif regra.tipo == 'preco' and valor > 0 and variante.price > valor
+          assign desconto = variante.price | minus: valor
+        endif
+        assign final = variante.price | minus: desconto
+        assign formas = regra.formas | join: ' ou '
+        assign inteiro = valor | divided_by: 100
+        assign resto = valor | modulo: 100
+        assign percentual = inteiro
+        if resto > 0
+          assign casas = resto | prepend: '0' | slice: -2, 2
+          assign ultimo = casas | slice: 1, 1
+          if ultimo == '0'
+            assign casas = casas | slice: 0, 1
+          endif
+          assign percentual = inteiro | append: ',' | append: casas
+        endif
+        if regra.tipo == 'percentual'
+          assign selo = block.settings.selo_percentual | replace: '[percentual]', percentual
+        else
+          assign economia = desconto | money
+          assign selo = block.settings.selo_preco | replace: '[economia]', economia
+        endif
+        assign preco_texto = final | money
+        assign texto = block.settings.modelo | replace: '[preco]', preco_texto | replace: '[formas]', formas
+      -%}
+      <div
+        class="starhub-pagamento__regra"
+        data-starhub-pagamento-regra
+        data-tipo="{{ regra.tipo }}"
+        data-valor="{{ valor }}"
+        data-formas="{{ formas | escape }}"
+        data-percentual="{{ percentual }}"
+        {% if desconto <= 0 %}hidden{% endif %}
+      >
+        <span class="starhub-pagamento__selo" data-starhub-pagamento-selo>{{ selo }}</span>
+        <span class="starhub-pagamento__texto" data-starhub-pagamento-texto>{{ texto }}</span>
+      </div>
+    {%- endfor -%}
+  </div>
+  {{ 'preco-pagamento.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'preco-pagamento.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Preco no pagamento",
+  "target": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "modelo", "label": "Texto", "default": "[preco] no [formas]",
+      "info": "[preco] vira o preco final; [formas] vira o nome das formas (ex.: Appmax Pix)." },
+    { "type": "text", "id": "selo_percentual", "label": "Selo (percentual)",
+      "default": "[percentual]% OFF" },
+    { "type": "text", "id": "selo_preco", "label": "Selo (preco final)",
+      "default": "Economize [economia]" },
+    { "type": "select", "id": "estilo", "label": "Estilo", "default": "destaque",
+      "options": [
+        { "value": "destaque", "label": "Destaque (caixa)" },
+        { "value": "discreto", "label": "Discreto (so texto)" }
+      ] },
+    { "type": "color", "id": "cor", "label": "Cor", "default": "#0f8a4b" }
+  ]
+}
+{% endschema %}
+
+<style>
+  .starhub-pagamento-{{ block.id }} { --starhub-pagamento-cor: {{ block.settings.cor }}; }
+</style>

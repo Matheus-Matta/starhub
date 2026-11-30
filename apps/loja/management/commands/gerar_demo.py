@@ -28,6 +28,7 @@ from apps.loja.demo import (
     clientes,
     limpeza,
     nucleo,
+    pagamentos,
     pedidos,
     variacoes,
 )
@@ -88,6 +89,7 @@ class Command(BaseCommand):
         valores = catalogo.tipos_e_valores()
         simples = catalogo.simples(categorias, tags, quantidade)
         catalogo.regras_servicos(servicos, categorias, simples)
+        pagamentos.descontos(simples, pagamentos.formas(quantidade))
         variaveis = variacoes.variaveis(categorias, tags, valores)
         variacoes.kits(categorias, simples, quantidade)
         variacoes.externo(categorias)

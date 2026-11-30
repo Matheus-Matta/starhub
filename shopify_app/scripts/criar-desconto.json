@@ -1,0 +1,13 @@
+{
+  "desconto": {
+    "title": "Desconto por forma de pagamento",
+    "functionHandle": "desconto-pagamento",
+    "discountClasses": ["PRODUCT"],
+    "startsAt": "2026-11-27T00:00:00Z",
+    "combinesWith": {
+      "orderDiscounts": true,
+      "productDiscounts": false,
+      "shippingDiscounts": true
+    }
+  }
+}

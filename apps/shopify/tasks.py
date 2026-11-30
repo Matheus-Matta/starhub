@@ -94,3 +94,10 @@ def reimportar_pedidos_shopify(execucao_id):
         return reimportar(configuracao, progresso, parametros.get("pedidos") or [])
 
     return _executar(execucao_id, processar)
+
+
+@shared_task
+def buscar_formas_pagamento_shopify(execucao_id):
+    from apps.shopify.formas_pagamento import buscar_formas
+
+    return _executar(execucao_id, buscar_formas)

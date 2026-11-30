@@ -1,0 +1,17 @@
+api_version = "2026-07"
+
+[[extensions]]
+name = "Desconto por pagamento"
+handle = "desconto-pagamento"
+uid = "5d30dea4-3c6c-8c09-726e-4a66fed1ed8bee935b7d"
+type = "function"
+description = "Desconta os itens com regra no StarHub quando o pagamento escolhido tem regra."
+
+  [[extensions.targeting]]
+  target = "cart.lines.discounts.generate.run"
+  input_query = "src/cart_lines_discounts_generate_run.graphql"
+  export = "cart-lines-discounts-generate-run"
+
+  [extensions.build]
+  command = ""
+  path = "dist/function.wasm"

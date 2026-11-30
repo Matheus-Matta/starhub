@@ -3,6 +3,7 @@ from . import (  # noqa: F401  (registra os ModelAdmin)
     catalogo,
     clientes,
     cupons,
+    pagamentos,
     pedidos,
     produtos,
     servico_regra,

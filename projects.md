@@ -122,6 +122,7 @@ templates/components/   componentes reutilizaveis (card, forms, field, badge, si
 templates/layouts/      layouts fora do admin (auth.html: login e "voce saiu")
 static/starhub/         CSS por assunto, JS da casca e sprite de icones
 scripts/                check_tamanho_de_arquivo.py (regra das 200 linhas)
+shopify_app/            app da Shopify (CLI/Node): desconto por forma de pagamento + bloco do tema
 ```
 
 `example_templetes_react_to_convert_html/` e o template comprado, so para
@@ -1173,6 +1174,44 @@ padrao e o de cada regra ativa). Vinculos `servicos` (produto) e `servicos_varia
   `read_discounts` e `write_discounts`.
 - **Nao verificado na Shopify real:** `productSet` com `identifier`, a publicacao no
   canal pelo nome ("Online Store"/"Loja virtual") e o metafield `seo.hidden`.
+
+### 7.3.1 Desconto por forma de pagamento no checkout Shopify (`shopify_app/`)
+
+Desconto so nos produtos com regra, so na forma de pagamento escolhida (ex.: Mesa de
+R$ 1.400 sai por R$ 1.200 no Pix e com 5% no boleto), preco de cada forma na pagina do
+produto e os dados no metafield para o tema. Instalacao, exemplos de Liquid/CSS/JS e
+limites em `shopify_app/README.md`.
+
+- **Hub:** `FormaPagamento` (nome do gateway da Shopify, unico por conta) e
+  `DescontoPagamento` (produto, formas M2M, tipo `price`/`percent`, valor; constraint
+  `desconto_pagamento_faixa`), em `apps/loja/models/pagamento.py`. Inline no produto e
+  lista em Loja > Formas de pagamento (`apps/loja/admin/pagamentos.py`).
+- **Nomes sem digitar:** a tarefa "Buscar formas de pagamento" le `paymentGatewayNames`
+  dos ultimos 1000 pedidos da loja e o webhook de pedido acrescenta a do pedido.
+  **Handle do checkout:** a Shopify nao lista as formas com nome; a extensao grava o
+  handle escolhido no atributo `_starhub_pagamento` e o import do pedido liga handle e
+  gateway num ExternalReference `formas_pagamento` (indice unico = um handle numa forma
+  so). Handle novo reenvia os produtos com regra na forma (origem "sistema", para o
+  distribuidor nao pular a Shopify). Atributo de uma forma em pedido de outra gera
+  warning em `apps.shopify.formas_pagamento`. Codigo: `apps/shopify/formas_pagamento.py`.
+- **Envio:** create e update do produto mandam sempre o metafield
+  `starhub.descontos_pagamento` (json; `[]` sem regra, para apagar a antiga):
+  `apps/shopify/envio/produtos_descontos.py`. Regra salva, apagada ou com formas trocadas
+  reenvia o produto (`_desconto_pagamento` em `apps/integracoes/sinais.py`), porque o
+  inline salva depois do produto. A importacao Shopify -> hub nao le o metafield.
+- **App separado** (Shopify CLI, distribuicao personalizada, sem revisao da App Store;
+  exige loja Plus): Function `desconto-pagamento` (desconto de produto, valor fixo por
+  unidade, `selectionStrategy: ALL`), extensao `pagamento-escolhido` no passo de
+  pagamento (grava o atributo e bloqueia o pagamento se ele for de outra forma) e bloco
+  de tema `preco-pagamento`.
+- **Conta:** centavos inteiros. Preco final: `preco - valor` (variacao mais barata fica
+  sem desconto). Percentual: `preco x pontos-base // 10000`. Duas regras na mesma forma:
+  a de maior desconto. Igual em `regra.js`, no bloco do tema e no snippet do README.
+- **Testes:** `npm test` em `shopify_app/`; `apps/shopify/tests/test_envio_produto_descontos.py`,
+  `test_formas_pagamento.py`, `apps/loja/tests/test_desconto_pagamento.py`,
+  `apps/integracoes/tests/test_envio_desconto_pagamento.py`.
+- **Nao verificado na Shopify real:** deploy, instalacao, o handle que cada gateway
+  recebe no checkout e a Function rodando de novo depois da troca do atributo.
 
 ### 7.4 WooCommerce (`apps/woocommerce`)
 

@@ -28,6 +28,8 @@ from apps.loja.models import (
     CategoriaServico,
     Cliente,
     Cupom,
+    DescontoPagamento,
+    FormaPagamento,
     ItemBundle,
     Pedido,
     Produto,
@@ -43,8 +45,9 @@ def _modelos():
 
     # Avaliacao primeiro: PROTECT em produto e cliente (as fotos vao junto, CASCADE).
     return [Avaliacao, Pedido, ItemBundle, Cupom, PublicationState, ExternalReference,
-            PublicationPolicy, SalesChannel, Produto, ValorVariante, TipoVariante, Categoria, Tag,
-            Servico, CategoriaServico, Cliente, Address, ChaveApi]
+            PublicationPolicy, SalesChannel, DescontoPagamento, Produto, FormaPagamento,
+            ValorVariante, TipoVariante, Categoria, Tag, Servico, CategoriaServico, Cliente,
+            Address, ChaveApi]
 
 
 def _demo(modelo, conta):

@@ -56,6 +56,8 @@ def test_atualizar_usa_product_update_so_com_os_campos_do_produto(conta):
     assert entrada == {
         "id": PRODUTO_GID, "title": "Mesa", "descriptionHtml": "<p>Mesa boa</p>",
         "vendor": "Moveis FDC", "status": "DRAFT", "tags": ["sala"],
+        "metafields": [{"namespace": "starhub", "key": "descontos_pagamento",
+                        "type": "json", "value": "[]"}],
     }
     for _, variaveis in enviador.cliente.chamadas:
         texto = str(variaveis)

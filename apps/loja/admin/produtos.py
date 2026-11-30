@@ -16,6 +16,7 @@ from apps.loja.admin import campos
 from apps.loja.admin.bundle import ComponenteInline, estoque_calculado
 from apps.loja.admin.codigo_externo import CodigoExternoMixin
 from apps.loja.admin.detalhes import variacoes_do_produto
+from apps.loja.admin.pagamentos import DescontoPagamentoInline
 from apps.loja.admin.produtos_agrupar import AgruparProdutoMixin
 from apps.loja.admin.produtos_exportar import ExportarProdutoMixin
 from apps.loja.admin.produtos_sincronizar import (
@@ -71,7 +72,7 @@ class ProdutoAdmin(AgruparProdutoMixin, ExportarProdutoMixin, SincronizarProduto
                        "total_vendas", "created_at", "updated_at"]
     # Campo so de leitura que ocupa a linha toda (tabela), e nao meia coluna.
     readonly_largos = ["lista_variantes", "estoque_bundle", "servicos_do_produto"]
-    inlines = [VarianteUnicaInline, ComponenteInline]
+    inlines = [VarianteUnicaInline, ComponenteInline, DescontoPagamentoInline]
     condicoes = {
         "#variantes-group": {"campo": "tipo", "em": UNICA},
         ".secao-estoque": {"campo": "tipo", "em": ["simple", "external", "grouped"]},

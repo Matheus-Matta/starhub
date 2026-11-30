@@ -1,0 +1,38 @@
+.starhub-pagamento {
+  --starhub-pagamento-cor: #0f8a4b;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+  color: var(--starhub-pagamento-cor);
+}
+
+.starhub-pagamento--destaque {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--starhub-pagamento-cor);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--starhub-pagamento-cor) 8%, transparent);
+}
+
+.starhub-pagamento__regra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.starhub-pagamento__regra[hidden] {
+  display: none;
+}
+
+.starhub-pagamento__selo {
+  font-size: 0.75em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.starhub-pagamento__texto {
+  font-size: 1.15em;
+  font-weight: 700;
+}

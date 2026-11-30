@@ -141,6 +141,7 @@ class ExecucaoIntegracao(BaseModel):
         ATIVAR_PEDIDOS = "order_active", "Desativar/reativar pedidos"
         REIMPORTAR_PEDIDOS = "reimport_orders", "Reimportar pedidos do Shopify"
         EXPORTAR_RELATORIO = "export_report", "Exportar relatorio"
+        FORMAS_PAGAMENTO = "payment_methods", "Buscar formas de pagamento"
         # Escrita (ou erro) recebida pela API Woo: requisicao e resposta ficam na tarefa.
         API_WOO = "api_woo", "Requisicao da API Woo"
 
