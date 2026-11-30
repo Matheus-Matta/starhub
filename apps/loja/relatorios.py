@@ -13,6 +13,7 @@ from django.db.models.functions import Coalesce
 
 from apps.core.relatorios.base import Relatorio, Resultado, Tabela, local, no_periodo
 from apps.core.relatorios.graficos import eixo_do_tempo, grafico, indicador, pico
+from apps.loja import relatorio_cupons_excel
 from apps.loja.dinheiro import ValorInvalido, dinheiro, somar
 from apps.loja.models import Pedido
 
@@ -86,6 +87,12 @@ class UsoCupons(Relatorio):
         if painel:
             resultado.indicadores, resultado.graficos = _painel(linhas, totais, resumo, de, ate)
         return resultado
+
+    def planilha(self, resultado, de, ate):
+        # Layout da planilha de influenciadoras que a loja montava a mao.
+        return relatorio_cupons_excel.gerar(
+            _pedidos(de, ate).prefetch_related("itens"), _usos,
+            Pedido.objects.exclude(status__in=FORA), de, ate)
 
 
 def _painel(linhas, pedidos, resumo, de, ate):

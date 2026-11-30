@@ -13,6 +13,7 @@ from openpyxl import load_workbook
 
 from apps.core.models import User
 from apps.core.relatorios import exportar, registro
+from apps.core.relatorios.base import Relatorio
 from apps.loja.models import Cliente, Pedido, Tag
 
 pytestmark = pytest.mark.django_db
@@ -117,7 +118,9 @@ def test_todo_relatorio_abre_e_exporta_com_dados_reais(admin_logado, conta, sett
         linhas = planilha.max_row - 1
         # Quem abre o registro em varias linhas (produto variavel: uma por variacao)
         # tem pelo menos uma por registro; os outros, exatamente uma.
-        if hasattr(getattr(relatorio, "model_admin", None), "linhas_da_exportacao"):
+        if type(relatorio).planilha is not Relatorio.planilha:
+            pass  # layout proprio (titulo, TOTAL, linha em branco): testado no app dele
+        elif hasattr(getattr(relatorio, "model_admin", None), "linhas_da_exportacao"):
             assert linhas >= total, relatorio.chave
         else:
             assert linhas == total, relatorio.chave

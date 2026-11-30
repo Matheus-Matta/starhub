@@ -97,7 +97,7 @@ def resposta(relatorio, resultado, formato, de, ate):
     if formato == "pdf":
         conteudo = pdf.gerar(relatorio.titulo, periodo, resultado, texto)
     else:
-        conteudo = xlsx(resultado)
+        conteudo = relatorio.planilha(resultado, de, ate) or xlsx(resultado)
     sufixo = "-".join(d.isoformat() for d in (de, ate) if d) or "tudo"
     saida = HttpResponse(conteudo, content_type=TIPOS[formato])
     saida["Content-Disposition"] = (

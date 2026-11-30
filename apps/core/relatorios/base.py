@@ -41,6 +41,10 @@ class Relatorio:
         """Resultado do periodo [de, ate] (datas, inclusive; None = sem ponta)."""
         raise NotImplementedError
 
+    def planilha(self, resultado, de, ate):
+        """Excel com layout proprio (bytes). None: o padrao, uma aba por tabela."""
+        return None
+
 
 def local(valor):
     """datetime com fuso -> hora da loja sem fuso (o openpyxl recusa fuso)."""
