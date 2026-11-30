@@ -41,7 +41,8 @@ def _produto(**extra):
     dados = {"nome": "Novo", "slug": "novo", "tipo": "simple", "status": "publish",
              "visibilidade": "visible", "atributos": "[]", "metadados": "[]",
              "ordem_menu": "0", "id_pai": "0", **extra}
-    for prefixo in ("variantes", "tipos_variante", "midias", "componentes"):
+    for prefixo in ("variantes", "tipos_variante", "midias", "componentes",
+                    "descontos_pagamento"):
         dados.update({f"{prefixo}-TOTAL_FORMS": "0", f"{prefixo}-INITIAL_FORMS": "0"})
     return dados
 

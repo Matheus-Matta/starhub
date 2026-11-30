@@ -45,7 +45,8 @@ def test_alteracao_no_admin_fica_admin_com_o_usuario(admin_logado, conta):
              "variantes-0-inventory_policy": "deny", "variantes-0-stock_status": "instock",
              "variantes-0-tax_status": "taxable", "variantes-0-inventory_quantity": "0",
              "variantes-0-posicao": "0",
-             "componentes-TOTAL_FORMS": "0", "componentes-INITIAL_FORMS": "0"}
+             "componentes-TOTAL_FORMS": "0", "componentes-INITIAL_FORMS": "0",
+             "descontos_pagamento-TOTAL_FORMS": "0", "descontos_pagamento-INITIAL_FORMS": "0"}
     resposta = admin_logado.post(f"/admin/loja/produto/{produto.pk}/change/", dados)
     assert resposta.status_code == 302
     log = _log_de(produto, LogEntry.Action.UPDATE)

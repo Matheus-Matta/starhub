@@ -52,6 +52,7 @@ PLACEHOLDERS = {
     "ChaveApi.descricao": "ERP da loja",
     # catalogo
     "Produto.nome": "Camiseta basica azul", "Categoria.nome": "Camisetas", "Tag.nome": "Promocao",
+    "FormaPagamento.nome": "Appmax Pix", "DescontoPagamento.valor": "1200,00",
     "Servico.nome": "Montagem", "CategoriaServico.nome": "Instalação",
     "TipoVariante.nome": "Cor", "valor": "Preto", "titulo": "Preto / M", "sku": "CAM-AZUL-M",
     "barcode": "7891234567895", "fornecedor": "Nome do fornecedor", "marca": "Marca",

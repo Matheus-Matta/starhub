@@ -119,7 +119,7 @@ def test_na_criacao_o_clique_salva_o_produto_e_volta_com_o_modal(admin_logado, c
              "tipo": "simple", "status": "publish", "visibilidade": "visible",
              "atributos": "[]", "metadados": "[]", "ordem_menu": "0", "id_pai": "0",
              "_continue": "1", "_abrir_modal": "variantes"}
-    for prefixo in ("variantes", "componentes"):
+    for prefixo in ("variantes", "componentes", "descontos_pagamento"):
         dados.update({f"{prefixo}-TOTAL_FORMS": "0", f"{prefixo}-INITIAL_FORMS": "0"})
     resposta = admin_logado.post("/admin/loja/produto/add/", dados)
     produto = Produto.objects.get()
@@ -136,7 +136,7 @@ def test_parametro_do_modal_so_aceita_nome_de_formset(admin_logado, conta):
              "tipo": "simple", "status": "publish", "visibilidade": "visible",
              "atributos": "[]", "metadados": "[]", "ordem_menu": "0", "id_pai": "0",
              "_continue": "1", "_abrir_modal": "<script>alert(1)</script>"}
-    for prefixo in ("variantes", "componentes"):
+    for prefixo in ("variantes", "componentes", "descontos_pagamento"):
         dados.update({f"{prefixo}-TOTAL_FORMS": "0", f"{prefixo}-INITIAL_FORMS": "0"})
     resposta = admin_logado.post("/admin/loja/produto/add/", dados)
     assert "abrir_modal" not in resposta["Location"]
@@ -159,7 +159,8 @@ def test_mais_com_produto_alterado_salva_e_volta_abrindo_o_modal(admin_logado, c
              "variantes-0-inventory_policy": "deny", "variantes-0-stock_status": "instock",
              "variantes-0-tax_status": "taxable", "variantes-0-inventory_quantity": "0",
              "variantes-0-posicao": "0",
-             "componentes-TOTAL_FORMS": "0", "componentes-INITIAL_FORMS": "0"}
+             "componentes-TOTAL_FORMS": "0", "componentes-INITIAL_FORMS": "0",
+             "descontos_pagamento-TOTAL_FORMS": "0", "descontos_pagamento-INITIAL_FORMS": "0"}
     resposta = admin_logado.post(f"/admin/loja/produto/{produto.pk}/change/", dados)
     assert resposta.status_code == 302, resposta.context and resposta.context["errors"]
     assert "abrir_modal=variantes" in resposta["Location"]
