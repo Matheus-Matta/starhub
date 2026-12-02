@@ -1174,6 +1174,12 @@ padrao e o de cada regra ativa). Vinculos `servicos` (produto) e `servicos_varia
 - Agendamento: `data-agendamento` no trecho do tema mostra um campo de data; o script
   grava o atributo `agendamento` do carrinho (`/cart/update.js`) e o pedido traz em
   `note_attributes` -> `starhub.entrega.agendamento`.
+- Medidas: create e update mandam comprimento, largura e altura da variante nos
+  metafields de texto do produto `custom.profundidade_cm`, `custom.largura_cm` e
+  `custom.altura_cm` (`"71,5"`), as definicoes que o tema da loja ja usava. Vale a
+  variante padrao; sem medida nela, a primeira variante com medida. Medida vazia ou zero
+  nao vai (o update deixa a da loja). A Shopify nao tem campo nativo de medida e a
+  importacao nao le esses metafields (`apps/shopify/envio/produtos_medidas.py`).
 - Escopos do app: `write_products`, `read_publications`, `write_publications`,
   `read_discounts` e `write_discounts`.
 - **Nao verificado na Shopify real:** `productSet` com `identifier`, a publicacao no

@@ -18,6 +18,7 @@ from apps.loja.models import Produto
 from apps.shopify.envio import produtos_casar as casar_shopify
 from apps.shopify.envio import produtos_colecoes as colecoes_shopify
 from apps.shopify.envio import produtos_descontos as descontos_shopify
+from apps.shopify.envio import produtos_medidas as medidas_shopify
 from apps.shopify.envio import produtos_midias as midias_shopify
 from apps.shopify.envio import produtos_midias_refazer as refazer_shopify
 from apps.shopify.envio import produtos_midias_variantes as fotos_variantes
@@ -159,7 +160,8 @@ class ProdutoShopify(RecursoShopify):
             "vendor": produto.fornecedor or "",
             "status": STATUS.get(produto.status, "DRAFT"),
             "tags": [tag.nome for tag in produto.tags.all()],
-            "metafields": descontos_shopify.metafields(produto),
+            "metafields": [*descontos_shopify.metafields(produto),
+                           *medidas_shopify.metafields(produto)],
         }
         # So o que o hub tem: `seo` com texto vazio apagaria o SEO cadastrado na loja.
         seo = {chave: valor for chave, valor in (
