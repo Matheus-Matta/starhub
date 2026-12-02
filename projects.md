@@ -583,6 +583,10 @@ receber o id da variacao.
   com o plugin (`apps/woo_api/recursos/enderecos.py`): billing sempre com
   persontype (F/J), cpf, rg, cnpj, ie, birthdate, gender, cellphone; shipping so
   com phone, number e neighborhood. CPF vazio no endereco sai o do cliente.
+- Telefone do pedido para a FDC (`/orders`): `phone` e `cellphone` de billing e
+  shipping saem sem o `+55` do inicio (`"+55 21 99999-8888"` vira `"21 99999-8888"`).
+  O hub guarda como veio; o envio a loja WooCommerce (`pedidos_legado.py`) e o
+  `/customers` mantem o `+55`. Outro DDI (`+351...`) sai como esta.
 - Pedido do Shopify: o CPF/CNPJ do checkout vem de `Order.localizationExtensions`
   (purpose TAX, BR), que o webhook e a sincronizacao nao trazem.
   `apps/shopify/pedidos_documento.py` busca na API 2024-01 a cada pedido importado,

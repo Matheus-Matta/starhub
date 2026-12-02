@@ -5,6 +5,8 @@ As chaves e a ordem seguem o Woo real com o plugin Brazilian Market (o ERP le
 campo por campo): o documento e da cobranca, a entrega so tem numero e bairro.
 """
 
+import re
+
 from django.core.exceptions import ValidationError
 
 from apps.loja.services import enderecos
@@ -20,6 +22,8 @@ PADROES = {
         (*CAMPOS_ENDERECO, "email", "phone", "number", "neighborhood", *DA_PESSOA), ""),
     "shipping": dict.fromkeys((*CAMPOS_ENDERECO, "phone", "number", "neighborhood"), ""),
 }
+TELEFONES = ("phone", "cellphone")
+DDI_BRASIL = re.compile(r"^\s*\+55[\s-]*")
 # O Shopify e o meta _billing_persontype usam 1/2; o billing do plugin usa F/J.
 TIPO_PESSOA = {"1": "F", "2": "J"}
 
@@ -41,6 +45,15 @@ def saida(endereco, tipo, cliente=None):
         return {chave: valor for chave, valor in dados.items()
                 if chave not in DA_PESSOA and chave != "email"}
     _pessoa(dados, cliente)
+    return dados
+
+
+def sem_ddi_brasil(dados):
+    """Telefone nacional para a FDC: ela grava o numero como vem, e com o "+55" do
+    Shopify o cadastro do cliente saia errado. So a saida muda; o hub guarda com +55."""
+    for chave in TELEFONES:
+        if isinstance(dados.get(chave), str):
+            dados[chave] = DDI_BRASIL.sub("", dados[chave])
     return dados
 
 

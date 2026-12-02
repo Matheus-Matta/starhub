@@ -52,6 +52,10 @@ def pedido_para_woo(pedido, servico_no_item=False, opcoes=None):
     plataforma = None if servico_no_item else "fdc"
     servicos, somados = dados_por_item(pedido, plataforma)
     fora = {} if servico_no_item else somados
+    billing = enderecos.saida(pedido.endereco_cobranca, "billing", pedido.cliente)
+    shipping = enderecos.saida(pedido.endereco_entrega, "shipping")
+    if plataforma == "fdc":
+        billing, shipping = enderecos.sem_ddi_brasil(billing), enderecos.sem_ddi_brasil(shipping)
     return {
         "id": id_api,
         "parent_id": pedido.id_pai,
@@ -70,8 +74,8 @@ def pedido_para_woo(pedido, servico_no_item=False, opcoes=None):
         "total_tax": dinheiro_texto(pedido.total_impostos),
         "customer_id": pedido.cliente_id or 0,
         "order_key": pedido.chave,
-        "billing": enderecos.saida(pedido.endereco_cobranca, "billing", pedido.cliente),
-        "shipping": enderecos.saida(pedido.endereco_entrega, "shipping"),
+        "billing": billing,
+        "shipping": shipping,
         "payment_method": pedido.forma_pagamento,
         "payment_method_title": pedido.forma_pagamento_titulo,
         "transaction_id": transacao(pedido),

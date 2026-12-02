@@ -68,7 +68,7 @@ alteração foram fixados.
     "postcode": "01000-000",
     "country": "BR",
     "email": "maria@example.com",
-    "phone": "+5511999999999",
+    "phone": "11999999999",
     "number": "100",
     "neighborhood": "Centro",
     "persontype": "F",
@@ -280,6 +280,7 @@ Os campos do Woo (`first_name`, `last_name`, `company`, `address_1`, `address_2`
 | `address_1` | os dois | Só a rua, sem o número. |
 | `number` | os dois | Número do endereço. |
 | `neighborhood` | os dois | Bairro. |
+| `phone` | os dois | Telefone sem o `+55` do início (`"21 99999-8888"`), como a loja digitou. O mesmo vale para `cellphone`. Outro país sai com o DDI. |
 | `email` | só `billing` | E-mail do cliente. |
 | `persontype` | só `billing` | `"F"` pessoa física (CPF), `"J"` pessoa jurídica (CNPJ). |
 | `cpf` | só `billing` | CPF, só dígitos. Vazio no endereço: vem do cadastro do cliente. |
