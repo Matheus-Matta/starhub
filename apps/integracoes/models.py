@@ -15,6 +15,7 @@ class ConfiguracaoIntegracao(BaseModel):
         SHOPIFY = "shopify", "Shopify"
         WOOCOMMERCE = "woocommerce", "WooCommerce"
         SURI = "suri", "Suri Shop"
+        STARCHATS = "starchats", "StarChats"
 
     nome = models.CharField("nome", max_length=150, default=NOME_FIXO)
     plataforma = models.CharField(
@@ -54,9 +55,8 @@ class ConfiguracaoIntegracao(BaseModel):
                   "Ligado, cada chamada de pedido do ERP vai para a loja WooCommerce e a "
                   "resposta dela volta ao ERP; cada uma fica em Tarefas, com a requisicao "
                   "e a resposta.")
-    # Servicos do hub (Loja > Servicos) na loja. Suri: cada servico vira variante do
-    # produto (apps/suri/servicos.py). Shopify: cada servico vira um produto escondido,
-    # que o tema poe no carrinho junto do produto (apps/shopify/servicos*.py).
+    # Servicos do hub (Loja > Servicos) na loja: variante no Suri, produto escondido na
+    # Shopify (apps/shopify/servicos*.py), servico com regras no StarChats.
     enviar_servicos = models.BooleanField(
         "enviar servicos", default=False,
         help_text="Leva os servicos para a loja: no Suri como variante do produto, na "

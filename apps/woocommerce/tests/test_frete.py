@@ -9,6 +9,7 @@ from apps.core.origem import origem
 from apps.integracoes.models import ExecucaoIntegracao
 from apps.logistica.models import FaixaCep, TabelaFrete
 from apps.logistica.sinais import tabelas_alteradas
+from apps.woocommerce import frete_sinais
 from apps.woocommerce.contexto import coletando_avisos
 from apps.woocommerce.frete import zonas_desejadas
 from apps.woocommerce.frete_envio import enviar_frete, frete_ligado, remover_frete
@@ -106,6 +107,11 @@ def fila(monkeypatch):
     return chamadas
 
 
+def _do_woocommerce(agendados):
+    """Cada marketplace agenda o seu reenvio no mesmo commit: aqui so conta o desta loja."""
+    return [item for item in agendados if item is frete_sinais._reenviar]
+
+
 def test_mudar_tabelas_com_frete_ligado_reenvia_uma_vez_por_commit(
         conta, monkeypatch, fila, django_capture_on_commit_callbacks):
     """Apagar uma tabela dispara um sinal por faixa: so um reenvio pode ficar na fila."""
@@ -116,6 +122,7 @@ def test_mudar_tabelas_com_frete_ligado_reenvia_uma_vez_por_commit(
     with django_capture_on_commit_callbacks() as agendados, transaction.atomic():
         _tabela("Expressa", [("01000000", "01999999", "10"), ("02000000", "02999999", "20")])
 
+    agendados = _do_woocommerce(agendados)
     assert len(agendados) == 1
     agendados[0]()
     assert len(fila) == 1
@@ -143,4 +150,4 @@ def test_importacao_de_planilha_reenvia_so_no_fim(
     with django_capture_on_commit_callbacks() as no_fim:
         tabelas_alteradas.send(sender=TabelaFrete)
 
-    assert (len(por_linha), len(no_fim)) == (0, 1)
+    assert (len(_do_woocommerce(por_linha)), len(_do_woocommerce(no_fim))) == (0, 1)

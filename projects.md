@@ -111,6 +111,7 @@ apps/core/tenant/       conta ativa (ContextVar), TenantManager, middleware, val
 apps/integracoes/       configuracao comum das lojas + historico das tarefas de integracao
 apps/shopify/           cliente, consultas, webhooks e tarefas Celery do Shopify
 apps/woocommerce/       cliente REST v3, importacao, webhooks, envio e tarefas do WooCommerce
+apps/starchats_loja/    StarChats Loja: catalogo, cupons, frete e pedidos (o apps/starchats e so mensagem)
 apps/suri/              Suri Shop (by Totvs, venda pelo WhatsApp): catalogo, pedidos e envio
 apps/starchats/         StarChats: mensagens de WhatsApp por templates oficiais e regras
 apps/notificacoes/      SMTP de cada conta, configuracao de notificacoes e o sino do cabecalho
@@ -783,7 +784,7 @@ duplica nem muda o pedido do hub. Atualizar segue so status e endereco. Codigo:
 ### 7.1 Configuracao da loja
 
 `apps/integracoes` guarda a parte comum a qualquer marketplace. Existe uma
-`ConfiguracaoIntegracao` por conta e plataforma (Shopify, WooCommerce, Suri Shop). Cada uma tem
+`ConfiguracaoIntegracao` por conta e plataforma (Shopify, WooCommerce, Suri Shop, StarChats Loja). Cada uma tem
 uma entrada na secao Integracoes da barra lateral, com o logo da plataforma, que abre
 uma pagina unica (a mesma tela, `templates/admin/integracoes/configuracao.html`; o que
 muda por plataforma fica em `TELAS`, `apps/integracoes/admin.py`).
@@ -1580,6 +1581,41 @@ da conta e token ficam na configuracao da conta do StarHub, e o token e criptogr
 - Salvar cliente ou pedido apenas agenda a tarefa depois do commit. O worker cria/reusa
   contato e conversa no StarChats e envia o template. `EnvioStarChats` guarda sucesso ou
   erro e uma chave unica no banco impede duplicacao em tarefas concorrentes.
+
+### 7.10 StarChats Loja (`apps/starchats_loja`)
+
+Catalogo e pedidos do StarChats (`https://<servidor>/doc/swagger.json`, rotas `catalog/*`).
+Plataforma `starchats`. Nao confundir com `apps/starchats` (7.9), que so manda mensagem.
+
+- **Configuracao** (Integracoes > StarChats Loja): endereco da conta como no navegador
+  (`https://app.starchats.com.br/app/accounts/3`, de onde saem servidor e conta,
+  `endereco.py`) e token de um administrador.
+- **Webhook** (`webhooks_cadastro.py`, `views.py`): o botao Cadastrar webhooks cria um so,
+  em `/integracoes/starchats/webhook/<uuid>/`, e guarda o segredo que o StarChats devolve.
+  Assinatura HMAC-SHA256 de `<timestamp>.<corpo>`; errada = 401. Do corpo so sai o id: o
+  registro e relido pela API. Evento de pedido sem id reconhecido dispara a busca de pedidos.
+- **Pedido** (`importar_pedidos.py`): confirmado e pago (ou a pagar na entrega) =
+  processando; `completed` = concluido; cancelado = cancelado; o resto = pendente. So anda
+  para a frente. E-mail e telefone vem do contato. Desconto entra como taxa negativa, e o
+  total diferente do StarChats vira aviso. Item sem produto no hub importa o produto inteiro.
+- **Servico**: produto `service` do StarChats, com grupo (categoria de servico) e regras
+  (`envio/servicos.py`); nada de variacao como no Suri. Vai com "enviar servicos" + Enviar >
+  Produtos. Regra sem produto ou categoria vinculada nao vai (valeria para tudo). No pedido,
+  com "receber servicos", vira `starhub.servicos` do item dono (`parent_item_id`), somado.
+- **Produto** (`envio/produtos*.py`): procura por SKU antes de criar. Variante que saiu do hub
+  fica inativa la (pedido antigo aponta para ela); sem preco, nao fica a venda. Kit vai como
+  simples, com o estoque dos componentes. Desconto por forma de pagamento vai pelo nome da
+  forma ("Appmax Pix" = pix); nome nao reconhecido vira aviso.
+- **Cupom** (`envio/cupons.py`): regra que o StarChats nao tem (variante, tag, cliente
+  escolhido, produtos distintos, desconto + frete gratis) nao vai; se ja estava la, fica inativo.
+- **Frete** (card Frete do hub, `frete.py`): tabelas "oferecer no checkout", por faixa de CEP
+  e por km, viram `freight_tables`. As criadas direto no StarChats ficam como estao.
+- **Pedido de volta** (`envio/pedidos.py`): cancelar, confirmar e as etapas ate entregue.
+  O pagamento nunca e registrado pelo hub.
+- **Limites da API:** nao recebe fotos, componentes de kit nem filtro de pedido por data (o
+  Sincronizar le do mais novo ate 30 dias atras).
+- **Nao verificado contra uma conta real:** formato do corpo do webhook, tamanho da pagina das
+  listas e a troca de produto simples para variavel.
 
 ## 8. Regras que valem aqui
 

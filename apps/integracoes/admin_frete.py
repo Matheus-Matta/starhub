@@ -1,4 +1,4 @@
-"""Card "Frete do hub" das telas do WooCommerce e do Suri Shop (o do Shopify e outro).
+"""Card "Frete do hub" do WooCommerce, do Suri Shop e do StarChats (o do Shopify e outro).
 
     contexto(plataforma, configuracao)   # None quando a plataforma nao tem este card
     ligar(request, plataforma, configuracao, True)
@@ -30,6 +30,10 @@ TEXTOS = {
         "A API abaixo devolve ao checkout do Suri todas as tabelas que atendem o CEP. "
         "O fluxo de orcamento do pedido em montagem continua disponivel como alternativa. "
         "Ambos usam as tabelas marcadas \"oferecer no checkout\"."),
+    "starchats": (
+        "As tabelas marcadas \"oferecer no checkout\", por faixa de CEP e por distancia, vao "
+        "para o catalogo do StarChats, que cota o frete sozinho na conversa. Mudou uma tabela "
+        "ou faixa: ela e reenviada. As tabelas criadas direto no StarChats ficam como estao."),
 }
 
 
@@ -38,6 +42,8 @@ def _estado(plataforma, configuracao):
         return False
     if plataforma == "woocommerce":
         from apps.woocommerce.frete_envio import frete_ligado
+    elif plataforma == "starchats":
+        from apps.starchats_loja.frete import frete_ligado
     else:
         from apps.suri.frete import frete_ligado
     return frete_ligado(configuracao)
@@ -88,6 +94,12 @@ def ligar(request, plataforma, configuracao, ligado):
         enfileirar_frete(configuracao, remover=not ligado)
         texto = ("Envio das zonas de frete para a loja foi para a fila." if ligado else
                  "Remocao das zonas de frete do StarHub foi para a fila.")
+    elif plataforma == "starchats":
+        from apps.starchats_loja.frete_sinais import enfileirar_frete
+
+        enfileirar_frete(configuracao, remover=not ligado)
+        texto = (f"{'Envio' if ligado else 'Remocao'} das tabelas de frete no StarChats "
+                 "foi para a fila.")
     else:
         from apps.suri.frete import ligar_frete
 

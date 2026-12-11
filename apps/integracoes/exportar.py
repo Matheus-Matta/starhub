@@ -13,7 +13,7 @@ from apps.integracoes.envio.base import EnvioNaoSuportado
 
 # Categoria antes de produto (o produto aponta para a colecao) e produto antes do
 # estoque (a variante precisa existir la); pedido por ultimo, depois do cliente.
-ORDEM = ("categorias", "produtos", "estoque", "clientes", "cupons", "pedidos")
+ORDEM = ("categorias", "produtos", "servicos", "estoque", "clientes", "cupons", "pedidos")
 MAX_IDS = 20
 
 logger = logging.getLogger(__name__)
@@ -102,6 +102,8 @@ def exportar_dados(configuracao, recursos, progresso, produtos=None):
         )
     marketplace = classe(configuracao)
     marketplace.refazer_fotos = True
+    if produtos is None:  # so os produtos escolhidos: o resto nao vai de carona
+        recursos = marketplace.recursos_da_exportacao(recursos)
     resumo = Resumo()
     plano = []
     for recurso in ORDEM:

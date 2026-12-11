@@ -28,7 +28,8 @@ DIRECOES = (IMPORTAR, EXPORTAR)
 # depende de integracoes, nao o contrario).
 IMPORTADORES = {"shopify": "apps.shopify.tasks.sincronizar_shopify",
                 "woocommerce": "apps.woocommerce.tasks.sincronizar_woocommerce",
-                "suri": "apps.suri.tasks.sincronizar_suri"}
+                "suri": "apps.suri.tasks.sincronizar_suri",
+                "starchats": "apps.starchats_loja.tasks.sincronizar_starchats_loja"}
 EXPORTADOR = "apps.integracoes.tasks.exportar_dados"
 
 EM_ANDAMENTO = (ExecucaoIntegracao.Status.PENDENTE, ExecucaoIntegracao.Status.PROCESSANDO)

@@ -13,44 +13,16 @@ from apps.integracoes.admin_cupons_guia import guia_view as guia_cupons_view
 from apps.integracoes.admin_servicos_guia import guia_view
 from apps.integracoes.admin_shopify import adicionar_links_publicos
 from apps.integracoes.admin_sincronizacao import listas_do_modal, processar_sincronizacao
-from apps.integracoes.forms import ConfiguracaoShopifyForm
-from apps.integracoes.forms_suri import ConfiguracaoSuriForm
-from apps.integracoes.forms_woocommerce import ConfiguracaoWooCommerceForm
+from apps.integracoes.admin_telas import (
+    ACOES,
+    CAMPOS_API,
+    CAMPOS_SERVICOS,
+    CAMPOS_SUPERUSUARIO,
+    TELAS,
+    Plataforma,
+)
 from apps.integracoes.models import ConfiguracaoIntegracao, ExecucaoIntegracao
 from apps.shopify.frete_checklist import checklist
-from apps.shopify.tasks import (
-    cadastrar_frete_shopify,
-    cadastrar_webhooks_shopify,
-    verificar_frete_shopify,
-)
-from apps.suri.tasks import cadastrar_webhooks_suri
-from apps.woocommerce.tasks import cadastrar_webhooks_woocommerce
-
-# Botoes de acao da tela da Shopify: acao do POST -> (tipo da tarefa, shared_task).
-ACOES = {
-    "webhooks": (ExecucaoIntegracao.Tipo.WEBHOOKS, cadastrar_webhooks_shopify),
-    "frete": (ExecucaoIntegracao.Tipo.FRETE_CHECKOUT, cadastrar_frete_shopify),
-    "verificar_frete": (ExecucaoIntegracao.Tipo.VERIFICAR_FRETE, verificar_frete_shopify),
-}
-Plataforma = ConfiguracaoIntegracao.Plataforma
-CAMPOS_API = ("dominio_loja", "token_acesso", "segredo_app", "segredo_avaliacoes",
-              "url_webhook", "nome_frete", "exibir_prazo_frete", "id_vendedor", "active")
-CAMPOS_SERVICOS = ("enviar_servicos", "receber_servicos", "pedido_legado", "servicos_no_tema")
-# Encaminhar pedidos a loja so o superusuario. A base do ID e da FDC Sistemas (woo_api).
-CAMPOS_SUPERUSUARIO = ("encaminhar_pedidos",)
-# O que muda de uma plataforma para outra na mesma tela de configuracao.
-TELAS = {
-    Plataforma.SHOPIFY: {"nome": "Shopify", "form": ConfiguracaoShopifyForm, "acoes": ACOES},
-    Plataforma.WOOCOMMERCE: {
-        "nome": "WooCommerce", "form": ConfiguracaoWooCommerceForm,
-        "acoes": {"webhooks": (ExecucaoIntegracao.Tipo.WEBHOOKS,
-                               cadastrar_webhooks_woocommerce)},
-    },
-    Plataforma.SURI: {
-        "nome": "Suri Shop", "form": ConfiguracaoSuriForm,
-        "acoes": {"webhooks": (ExecucaoIntegracao.Tipo.WEBHOOKS, cadastrar_webhooks_suri)},
-    },
-}
 
 
 @admin.register(ConfiguracaoIntegracao)
@@ -74,6 +46,8 @@ class ConfiguracaoIntegracaoAdmin(TemaModelAdmin):
             path("woocommerce/", visao(self.woocommerce_view),
                  name="integracoes_configuracaointegracao_woocommerce"),
             path("suri/", visao(self.suri_view), name="integracoes_configuracaointegracao_suri"),
+            path("starchats/", visao(self.starchats_view),
+                 name="integracoes_configuracaointegracao_starchats"),
             path("suri/frete-planilha/", visao(
                 lambda request: admin_frete.planilha_suri_view(self, request)),
                 name="integracoes_suri_frete_planilha"),
@@ -97,6 +71,9 @@ class ConfiguracaoIntegracaoAdmin(TemaModelAdmin):
 
     def suri_view(self, request):
         return self._configuracao_view(request, Plataforma.SURI)
+
+    def starchats_view(self, request):
+        return self._configuracao_view(request, Plataforma.STARCHATS)
 
     def _configuracao_view(self, request, plataforma):
         if not self.has_view_or_change_permission(request):

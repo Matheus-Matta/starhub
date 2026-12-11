@@ -75,7 +75,8 @@ class Servico(ComDatas):
     # So as integracoes que oferecem o servico ao cliente: o WooCommerce nao recebe
     # servico como produto, so dentro do pedido (pedido legado).
     INTEGRACOES = [
-        ("fdc", "FDC Sistemas"), ("shopify", "Shopify"), ("suri", "Suri Shop")
+        ("fdc", "FDC Sistemas"), ("shopify", "Shopify"), ("suri", "Suri Shop"),
+        ("starchats", "StarChats"),
     ]
     fora_das_integracoes = models.JSONField(
         "ignorar nas integracoes", default=list, blank=True,

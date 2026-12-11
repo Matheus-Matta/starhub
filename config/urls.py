@@ -12,6 +12,7 @@ urlpatterns = [
     path("integracoes/shopify/", include("apps.shopify.urls")),
     path("integracoes/woocommerce/", include("apps.woocommerce.urls")),
     path("integracoes/suri/", include("apps.suri.urls")),
+    path("integracoes/starchats/", include("apps.starchats_loja.urls")),
     path("notificacoes/", include("apps.notificacoes.urls")),
     path(
         "<uuid:conta_uuid>/catalogo/public/",

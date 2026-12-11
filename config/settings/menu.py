@@ -64,5 +64,7 @@ STARHUB_MENU_PAGINAS = {
     "integracoes": [("WooCommerce", "admin:integracoes_configuracaointegracao_woocommerce",
                      "marca:woocommerce"),
                     ("Suri Shop", "admin:integracoes_configuracaointegracao_suri",
-                     "marca:suri")],
+                     "marca:suri"),
+                    ("StarChats Loja", "admin:integracoes_configuracaointegracao_starchats",
+                     "marca:starchats")],
 }

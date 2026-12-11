@@ -145,6 +145,10 @@ class Marketplace:
     def habilitado(self, recurso, operacao):
         return self.configuracao.habilitado("enviar", recurso, operacao)
 
+    def recursos_da_exportacao(self, recursos):
+        """Recurso fora da matriz que vai junto no Sincronizar > Exportar (ex.: servicos)."""
+        return recursos
+
     def enviador(self, recurso):
         if recurso not in self._enviadores:
             classe = next((c for c in self.recursos if c.recurso == recurso), None)

@@ -64,11 +64,13 @@ class ConfiguracaoShopifyForm(forms.ModelForm):
             self.fields["token_acesso"].help_text = (
                 "Token de acesso já configurado. Preencha novamente somente para substituí-lo."
             )
-        if self.instance.segredo_criptografado:
+        # Plataforma que tira o campo (segredo_app = None) ainda pode ter segredo salvo.
+        if self.instance.segredo_criptografado and "segredo_app" in self.fields:
             self.fields["segredo_app"].help_text = (
                 "Segredo do app já configurado. Preencha novamente somente para substituí-lo."
             )
-        if self.instance.segredo_avaliacoes_criptografado:
+        if (self.instance.segredo_avaliacoes_criptografado
+                and "segredo_avaliacoes" in self.fields):
             self.fields["segredo_avaliacoes"].help_text = (
                 "Segredo das avaliacoes ja configurado. Preencha somente para troca-lo; "
                 "troque tambem no tema."

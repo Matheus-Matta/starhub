@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.woocommerce",
     "apps.suri",
     "apps.starchats",
+    "apps.starchats_loja",
     "apps.notificacoes",
 ]
 

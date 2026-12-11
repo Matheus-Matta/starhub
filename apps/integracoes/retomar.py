@@ -58,6 +58,12 @@ POR_PLATAFORMA = {
         Tipo.WEBHOOKS: "apps.suri.tasks.cadastrar_webhooks_suri",
         Tipo.RECEBER: "apps.suri.tasks.processar_webhook_suri",
     },
+    "starchats": {
+        Tipo.SINCRONIZAR: "apps.starchats_loja.tasks.sincronizar_starchats_loja",
+        Tipo.WEBHOOKS: "apps.starchats_loja.tasks.cadastrar_webhooks_starchats",
+        Tipo.RECEBER: "apps.starchats_loja.tasks.processar_webhook_starchats",
+        Tipo.FRETE_CHECKOUT: "apps.starchats_loja.tasks.frete_starchats",
+    },
 }
 logger = logging.getLogger(__name__)
 # "produtos update 15: motivo" e o comeco da mensagem de um envio que falhou.
