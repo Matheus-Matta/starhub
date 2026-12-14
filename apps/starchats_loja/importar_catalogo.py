@@ -4,7 +4,7 @@
     produto, criado = importar_produto(cliente.get("catalog/products/15"))
 
 Servico do StarChats (product_type "service") nao entra: quem cadastra servico e o hub.
-A API do catalogo nao traz fotos, entao as do hub ficam como estao.
+As fotos de la nao sao importadas: as do hub ficam como estao.
 """
 
 from django.db import transaction

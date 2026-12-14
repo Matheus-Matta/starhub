@@ -8,6 +8,7 @@ from apps.starchats_loja import vinculos
 from apps.starchats_loja.cliente import lista
 from apps.starchats_loja.envio.base import RecursoStarChats
 from apps.starchats_loja.envio.produtos_corpo import corpo, sku_da, variantes_do
+from apps.starchats_loja.envio.produtos_fotos import fotos
 
 FORA = (Produto.Tipo.EXTERNO, Produto.Tipo.AGRUPADO)
 
@@ -36,7 +37,7 @@ class ProdutoStarChats(RecursoStarChats):
             raise EnvioNaoSuportado(
                 f"O StarChats nao tem produto do tipo {produto.get_tipo_display()}.")
         return {"product": corpo(produto, atual, self._categoria(produto),
-                                 self._marca(produto.marca))}
+                                 self._marca(produto.marca), fotos(self.configuracao, produto))}
 
     def _vincular_variantes(self, produto, resposta):
         por_sku = {v.get("sku"): v["id"] for v in resposta.get("variants") or []}

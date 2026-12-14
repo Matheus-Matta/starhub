@@ -2,12 +2,14 @@
 
     {"name", "reference", "product_type": "simple" | "variable", "description",
      "category_id", "brand_id", "track_stock", "active",
-     "variants_attributes": [{"id", "sku", "options": {"Cor": "Azul"}, "price": ...}],
+     "image_urls": ["https://..."],
+     "variants_attributes": [{"id", "sku", "options": {"Cor": "Azul"}, "price": ...,
+                              "image_source_url": "https://..."}],
      "payment_discounts_attributes": [...]}
 
 A variante que saiu do hub vai com active false, e nao apagada: pedido antigo aponta para
 ela. O kit vai como produto simples, com o estoque que os componentes permitem (a API do
-StarChats nao recebe componentes). A API tambem nao recebe fotos.
+StarChats nao recebe componentes). As fotos vem de `produtos_fotos.fotos`.
 """
 
 from decimal import Decimal
@@ -52,7 +54,7 @@ def _opcoes(variante):
             for o in variante.opcoes.select_related("valor__tipo")}
 
 
-def _variante(variante, produto, externo):
+def _variante(variante, produto, externo, foto=None):
     quantidade = estoque_da(variante, produto)
     peso = _numero(variante.weight)
     if peso is not None and variante.weight_unit == "g":
@@ -76,6 +78,10 @@ def _variante(variante, produto, externo):
     if produto.tipo == Produto.Tipo.VARIAVEL:
         dados["name"] = variante.titulo
         dados["options"] = _opcoes(variante) or {"Variação": variante.titulo}
+        # So a variavel: no simples a foto da variante e a do produto, ja em image_urls.
+        # Sem foto propria a chave nao vai, e a de la fica como esta.
+        if foto:
+            dados["image_source_url"] = foto
     return {"id": externo, **dados} if externo else dados
 
 
@@ -96,12 +102,13 @@ def _ids_atuais(variantes, atuais):
     return mapa
 
 
-def corpo(produto, atual=None, categoria_id=None, marca_id=None):
-    """`atual`: o produto como esta no StarChats (None ao criar)."""
-    atual = atual or {}
+def corpo(produto, atual=None, categoria_id=None, marca_id=None, fotos=((), {})):
+    """`atual`: o produto como esta no StarChats (None ao criar); `fotos`: (links do
+    produto, {pk da variante: link}), de `produtos_fotos.fotos`."""
+    atual, (links, da_variante) = atual or {}, fotos
     atuais, variantes = atual.get("variants") or [], variantes_do(produto)
     ids = _ids_atuais(variantes, atuais)
-    linhas = [_variante(v, produto, ids.get(v.pk)) for v in variantes]
+    linhas = [_variante(v, produto, ids.get(v.pk), da_variante.get(v.pk)) for v in variantes]
     linhas += [{"id": a["id"], "active": False} for a in atuais
                if a["id"] not in ids.values() and a.get("active", True)]
     padrao = next((v for v in variantes if v.is_default), variantes[0])
@@ -113,7 +120,10 @@ def corpo(produto, atual=None, categoria_id=None, marca_id=None):
         "active": produto.active and produto.status == Produto.Status.PUBLICADO,
         "variants_attributes": linhas,
     }
-    # Sem categoria ou marca no hub, a escolhida la fica como esta.
+    # Sem categoria, marca ou foto no hub, a de la fica como esta: lista vazia poderia
+    # apagar as fotos cadastradas direto no StarChats.
+    if links:
+        dados["image_urls"] = list(links)
     if categoria_id:
         dados["category_id"] = categoria_id
     if marca_id:

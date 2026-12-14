@@ -1606,16 +1606,22 @@ Plataforma `starchats`. Nao confundir com `apps/starchats` (7.9), que so manda m
   fica inativa la (pedido antigo aponta para ela); sem preco, nao fica a venda. Kit vai como
   simples, com o estoque dos componentes. Desconto por forma de pagamento vai pelo nome da
   forma ("Appmax Pix" = pix); nome nao reconhecido vira aviso.
+- **Fotos** (`envio/produtos_fotos.py`): vao por link no proprio produto. `image_urls` leva a
+  galeria com a capa primeiro (mesma ordem de `Produto.imagens`) e cada variante do produto
+  variavel leva a 1a foto dela em `image_source_url`. O StarChats baixa cada link uma vez,
+  entao reenviar nao duplica. Foto local (`/media/...`) vira link pela URL publica dos
+  webhooks; sem ela, fica de fora, porque link que nao e http(s) faz o StarChats recusar o
+  produto inteiro (422). Produto sem foto no hub nao manda a lista (as de la ficam).
 - **Cupom** (`envio/cupons.py`): regra que o StarChats nao tem (variante, tag, cliente
   escolhido, produtos distintos, desconto + frete gratis) nao vai; se ja estava la, fica inativo.
 - **Frete** (card Frete do hub, `frete.py`): tabelas "oferecer no checkout", por faixa de CEP
   e por km, viram `freight_tables`. As criadas direto no StarChats ficam como estao.
 - **Pedido de volta** (`envio/pedidos.py`): cancelar, confirmar e as etapas ate entregue.
   O pagamento nunca e registrado pelo hub.
-- **Limites da API:** nao recebe fotos, componentes de kit nem filtro de pedido por data (o
-  Sincronizar le do mais novo ate 30 dias atras).
+- **Limites da API:** nao recebe componentes de kit nem filtro de pedido por data (o
+  Sincronizar le do mais novo ate 30 dias atras). A importacao do catalogo nao traz fotos.
 - **Nao verificado contra uma conta real:** formato do corpo do webhook, tamanho da pagina das
-  listas e a troca de produto simples para variavel.
+  listas, a troca de produto simples para variavel e se foto tirada do hub sai do StarChats.
 
 ## 8. Regras que valem aqui
 
