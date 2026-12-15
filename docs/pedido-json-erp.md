@@ -63,7 +63,7 @@ alteração foram fixados.
     "company": "",
     "address_1": "Rua das Flores",
     "address_2": "Apto 10, Centro",
-    "city": "São Paulo",
+    "city": "Sao Paulo",
     "state": "SP",
     "postcode": "01000-000",
     "country": "BR",
@@ -86,7 +86,7 @@ alteração foram fixados.
     "company": "",
     "address_1": "Rua das Flores",
     "address_2": "Apto 10, Centro",
-    "city": "São Paulo",
+    "city": "Sao Paulo",
     "state": "SP",
     "postcode": "01000-000",
     "country": "BR",
@@ -100,7 +100,7 @@ alteração foram fixados.
   "customer_ip_address": "",
   "customer_user_agent": "",
   "created_via": "shopify",
-  "customer_note": "Observação do pedido",
+  "customer_note": "Observacao do pedido",
   "date_completed": null,
   "date_completed_gmt": null,
   "date_paid": "2026-09-30T10:00:00",
@@ -157,10 +157,10 @@ alteração foram fixados.
             "servicos": [
               {
                 "id": 1,
-                "nome": "IMPER ATÉ 2,5M",
+                "nome": "IMPER ATE 2,5M",
                 "sku": "2432",
                 "preco": "499.99",
-                "opcao": "IMPERMEABILIZAÇÃO"
+                "opcao": "IMPERMEABILIZACAO"
               },
               {
                 "id": 2,
@@ -208,7 +208,7 @@ alteração foram fixados.
     {
       "id": 1,
       "method_id": "standard",
-      "method_title": "Entrega padrão",
+      "method_title": "Entrega padrao",
       "total": "39.90",
       "total_tax": "0.00",
       "taxes": [],
@@ -236,6 +236,8 @@ alteração foram fixados.
 <!-- pedido-completo:fim -->
 
 ## Campos do pedido
+
+Todo texto do pedido vem **sem acento e sem cedilha** (`"São Paulo"` vem `"Sao Paulo"`, `"Conceição"` vem `"Conceicao"`): nome, endereço, itens, serviços, frete, forma de pagamento e observação. No StarHub o pedido continua com acento.
 
 | Campo | Tipo | O que é |
 |---|---|---|

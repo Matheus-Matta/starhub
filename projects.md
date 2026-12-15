@@ -588,6 +588,10 @@ receber o id da variacao.
   shipping saem sem o `+55` do inicio (`"+55 21 99999-8888"` vira `"21 99999-8888"`).
   O hub guarda como veio; o envio a loja WooCommerce (`pedidos_legado.py`) e o
   `/customers` mantem o `+55`. Outro DDI (`+351...`) sai como esta.
+- Texto do pedido para a FDC (`/orders`, v1 e v3) sai sem acento e sem cedilha
+  (`apps/woo_api/recursos/sem_acento.py`): o ERP dela grava como vem e o acento
+  chegava quebrado. Numeros nao mudam. O hub guarda com acento; o envio a loja
+  WooCommerce (`pedidos_legado.py`) mantem o acento.
 - Pedido do Shopify: o CPF/CNPJ do checkout vem de `Order.localizationExtensions`
   (purpose TAX, BR), que o webhook e a sincronizacao nao trazem.
   `apps/shopify/pedidos_documento.py` busca na API 2024-01 a cada pedido importado,

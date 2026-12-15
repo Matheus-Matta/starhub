@@ -92,7 +92,8 @@ def test_formato_antigo_do_md_vira_um_so_campo_starhub(api, pedido, produto):
     servico = {"opcao": "Sim", "preco": "499.99"}
     meta_item = corpo["line_items"][0]["meta_data"]
     assert meta_item[0] == {"id": 1, "key": "starhub", "value": {"servicos": [{
-        "id": cadastro.pk, "nome": "Impermeabilização da poltrona",
+        # A FDC recebe sem acento (recursos/sem_acento.py); o hub guarda com (abaixo).
+        "id": cadastro.pk, "nome": "Impermeabilizacao da poltrona",
         "sku": "SERV-IMPERMEABILIZACAO-DA-POLTRONA", **servico}]}}
     # So o "starhub": o EPOFW nao sai mais (ver test_pedidos_epofw_saida.py).
     assert len(meta_item) == 1

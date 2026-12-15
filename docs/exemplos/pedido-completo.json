@@ -24,7 +24,7 @@
     "company": "",
     "address_1": "Rua das Flores",
     "address_2": "Apto 10, Centro",
-    "city": "São Paulo",
+    "city": "Sao Paulo",
     "state": "SP",
     "postcode": "01000-000",
     "country": "BR",
@@ -47,7 +47,7 @@
     "company": "",
     "address_1": "Rua das Flores",
     "address_2": "Apto 10, Centro",
-    "city": "São Paulo",
+    "city": "Sao Paulo",
     "state": "SP",
     "postcode": "01000-000",
     "country": "BR",
@@ -61,7 +61,7 @@
   "customer_ip_address": "",
   "customer_user_agent": "",
   "created_via": "shopify",
-  "customer_note": "Observação do pedido",
+  "customer_note": "Observacao do pedido",
   "date_completed": null,
   "date_completed_gmt": null,
   "date_paid": "2026-09-30T10:00:00",
@@ -118,10 +118,10 @@
             "servicos": [
               {
                 "id": 1,
-                "nome": "IMPER ATÉ 2,5M",
+                "nome": "IMPER ATE 2,5M",
                 "sku": "2432",
                 "preco": "499.99",
-                "opcao": "IMPERMEABILIZAÇÃO"
+                "opcao": "IMPERMEABILIZACAO"
               },
               {
                 "id": 2,
@@ -169,7 +169,7 @@
     {
       "id": 1,
       "method_id": "standard",
-      "method_title": "Entrega padrão",
+      "method_title": "Entrega padrao",
       "total": "39.90",
       "total_tax": "0.00",
       "taxes": [],

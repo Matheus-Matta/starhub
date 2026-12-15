@@ -8,6 +8,7 @@ from apps.woo_api.recursos import enderecos
 from apps.woo_api.recursos.pedidos_id import opcoes_da_conta
 from apps.woo_api.recursos.pedidos_servicos import dados_por_item, meta_do_item
 from apps.woo_api.recursos.pedidos_starhub import meta_do_pedido
+from apps.woo_api.recursos.sem_acento import sem_acento
 
 SIMBOLOS = {"BRL": "R$", "USD": "$", "EUR": "€"}
 
@@ -41,7 +42,8 @@ def item_para_woo(item, servicos=None, fora=ZERO):
 
 def pedido_para_woo(pedido, servico_no_item=False, opcoes=None):
     """Formato fixo da FDC Sistemas: o servico somado sai do subtotal, do total e do price
-    do item (a FDC soma o do meta starhub) e o total do pedido continua cheio.
+    do item (a FDC soma o do meta starhub) e o total do pedido continua cheio; telefone
+    sem +55 e texto sem acento.
     `servico_no_item`: so o envio a loja WooCommerce (pedidos_legado.py) pede o item como
     o hub guarda. `opcoes`: a listagem passa pronta, para nao consultar a conta a cada
     pedido."""
@@ -56,7 +58,7 @@ def pedido_para_woo(pedido, servico_no_item=False, opcoes=None):
     shipping = enderecos.saida(pedido.endereco_entrega, "shipping")
     if plataforma == "fdc":
         billing, shipping = enderecos.sem_ddi_brasil(billing), enderecos.sem_ddi_brasil(shipping)
-    return {
+    saida = {
         "id": id_api,
         "parent_id": pedido.id_pai,
         "status": pedido.status,
@@ -101,3 +103,4 @@ def pedido_para_woo(pedido, servico_no_item=False, opcoes=None):
         "needs_processing": True,
         "currency_symbol": SIMBOLOS.get(pedido.moeda, pedido.moeda),
     }
+    return sem_acento(saida) if plataforma == "fdc" else saida
