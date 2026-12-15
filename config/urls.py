@@ -4,7 +4,7 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 from apps.loja.catalogo_ia import CatalogoPublicoView
-from apps.woo_api.views.recursos import RaizView
+from apps.woo_api.views.recursos import RaizView, RotaInexistenteView
 
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="admin:index", permanent=False)),
@@ -22,6 +22,8 @@ urlpatterns = [
     # Mesmo prefixo do WordPress: o ERP aponta para este dominio como se fosse a loja.
     path("wp-json/", include("apps.woo_api.urls")),
     path("wp-json", RaizView.as_view()),
+    # Legacy REST API do Woo: o hub nao tem, mas a chamada fica registrada (404 + tarefa).
+    path("wc-api/<path:resto>", RotaInexistenteView.as_view()),
 ]
 
 if settings.DEBUG or getattr(settings, "SERVIR_MEDIA", False):

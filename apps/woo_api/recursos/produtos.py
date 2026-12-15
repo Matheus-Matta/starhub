@@ -99,6 +99,11 @@ class ProdutoRecurso(Recurso):
             _variant_fields(variante, dados)
             variante.save()
             return obj
+        # Como o Woo (create_item): sem isto o POST em /products com o id no corpo criava
+        # outro produto e o do id ficava com o preco antigo. 0 e "" valem como sem id.
+        if criando and dados.get("id") not in (None, "", 0, "0"):
+            raise WooErro("woocommerce_rest_product_exists",
+                          "Produto ja existe: para atualizar, envie PUT em /products/<id>.", 400)
         return gravar_produto(obj, dados, criando)
 
     def excluir(self, obj, forcar):

@@ -18,7 +18,13 @@ from apps.woo_api.views.produtos_v3 import (
     ProdutoListaV3View,
     ProdutoLoteV3View,
 )
-from apps.woo_api.views.recursos import RECURSOS, IndiceView, RaizView, views_de
+from apps.woo_api.views.recursos import (
+    RECURSOS,
+    IndiceView,
+    RaizView,
+    RotaInexistenteView,
+    views_de,
+)
 from apps.woo_api.views.variacoes_v3 import (
     VariacaoDetalheV3View,
     VariacaoListaV3View,
@@ -83,3 +89,6 @@ for caminho, recurso in RECURSOS.items():
         re_path(rf"^wc/v1/{caminho}/batch/?$", lote, name=f"woo_{nome}_lote"),
         re_path(rf"^wc/v1/{caminho}/(?P<pk>\d+)/?$", detalhe, name=f"woo_{nome}_detalhe"),
     ]
+
+# Por ultimo: so o que nenhuma rota acima pegou.
+urlpatterns.append(re_path(r"^.*$", RotaInexistenteView.as_view(), name="woo_sem_rota"))

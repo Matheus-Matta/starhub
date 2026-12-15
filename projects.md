@@ -725,7 +725,16 @@ Codigos usados: `rest_invalid_param`, `rest_missing_callback_param`,
 `woocommerce_rest_trash_not_supported` (501), `woocommerce_rest_already_trashed` (410),
 `woocommerce_rest_authentication_error` (401), `jwt_auth_invalid_token` (403),
 `[jwt_auth] incorrect_password` (403),
-`woocommerce_rest_request_entity_too_large` (413).
+`woocommerce_rest_request_entity_too_large` (413),
+`woocommerce_rest_product_exists` (400: POST de criacao em `wc/v1/products`, ou
+`create` do lote, com `id` preenchido no corpo; o Woo recusa e o hub tambem, em vez
+de criar um produto duplicado).
+
+Rota que o hub nao tem (`/wp-json/wc/v2/...`, `/wc-api/...` da Legacy REST API, caminho
+com erro de digitacao) responde 404 `rest_no_route` em JSON, como o WordPress, e vira
+tarefa "Falhou" com metodo, URL e corpo (`RotaInexistenteView`, ultima rota de
+`apps/woo_api/urls.py`). Antes voltava o 404 em HTML do Django sem deixar rastro.
+Sem credencial valida nao ha conta: fica so o log do servidor.
 
 **Excecao deliberada a regra "409 para conflito":** SKU, e-mail e categoria
 repetidos voltam **400**, como no WooCommerce. O ERP foi feito para o Woo e

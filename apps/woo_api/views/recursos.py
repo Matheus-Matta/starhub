@@ -2,11 +2,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.woo_api.erros import WooErro
 from apps.woo_api.recursos.categorias import CategoriaRecurso
 from apps.woo_api.recursos.clientes import ClienteRecurso
 from apps.woo_api.recursos.pedidos import PedidoRecurso
 from apps.woo_api.recursos.produtos import ProdutoRecurso
-from apps.woo_api.views.base import DetalheView, ListaView
+from apps.woo_api.views.base import DetalheView, ListaView, WooView
 from apps.woo_api.views.lote import LoteView
 
 RECURSOS = {
@@ -55,3 +56,16 @@ class RaizView(APIView):
             "url": request.build_absolute_uri("/"),
             "namespaces": ["wc/v1", "jwt-auth/v1"],
         })
+
+
+class RotaInexistenteView(WooView):
+    """Rota que o hub nao tem (ex.: wc/v2, /wc-api/ da Legacy REST API): o 404 do WordPress
+    em JSON, no lugar do HTML do Django. Com credencial vira tarefa "Falhou" com URL,
+    metodo e corpo; antes a chamada errada do ERP nao deixava rastro nenhum."""
+
+    def _sem_rota(self, request, *args, **kwargs):
+        raise WooErro("rest_no_route",
+                      "Nenhuma rota corresponde a URL e ao metodo da requisicao. Confira no "
+                      "ERP a URL da API (ex.: /wp-json/wc/v1/products/<id>).", 404)
+
+    get = post = put = patch = delete = _sem_rota
