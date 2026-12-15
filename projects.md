@@ -84,6 +84,12 @@ docker compose run --rm web python manage.py criar_conta_inicial   # primeira ve
 - **Proxy na frente** (nginx, Caddy, Traefik) faz o TLS e repassa ao `web` com
   `X-Forwarded-Proto` e o `Upgrade` do WebSocket (`/ws/`). Sem proxy, so para teste:
   `DJANGO_SSL_REDIRECT=0`.
+- **Keep-alive**: o uvicorn segura conexao parada por `WEB_KEEPALIVE` (130 s), mais que o
+  proxy (nginx 60 s, Traefik 90 s, Caddy 120 s). Proxy com valor maior: suba o
+  `WEB_KEEPALIVE` acima dele. Com o padrao do uvicorn (5 s) o proxy pode mandar a
+  requisicao numa conexao que o uvicorn esta fechando: ela volta 502 sem chegar ao
+  Django (nenhuma tarefa nem log no hub; so o log do proxy mostra). Falha avulsa de
+  escrita do ERP sem tarefa: confira isso primeiro.
 - **Estaticos**: WhiteNoise serve `/static/` (gerado no build da imagem). **Media**
   (`/media/`, volume `media` compartilhado por web e worker) e servida pelo app com
   `SERVIR_MEDIA=1`; com o nginx servindo a pasta, ponha `0`.

@@ -35,4 +35,8 @@ EXPOSE 8000
 # stop). Passo que falha derruba o container, que reinicia e tenta de novo: o site nunca
 # sobe com o banco faltando ou atrasado.
 # WEB_WORKERS processos do uvicorn; --proxy-headers: o proxy (TLS) informa o IP e o https.
-CMD ["sh", "-c", "python manage.py criar_banco && python manage.py migrar && exec uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --workers ${WEB_WORKERS:-2} --proxy-headers --forwarded-allow-ips='*'"]
+# --timeout-keep-alive (WEB_KEEPALIVE): o uvicorn tem que segurar a conexao parada MAIS
+# que o proxy (nginx 60s, Traefik 90s, Caddy 120s). Com o padrao de 5s o proxy reaproveitava
+# a conexao no instante em que o uvicorn a fechava, e a requisicao morria com 502
+# sem chegar ao Django (sem tarefa, sem log).
+CMD ["sh", "-c", "python manage.py criar_banco && python manage.py migrar && exec uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --workers ${WEB_WORKERS:-2} --timeout-keep-alive ${WEB_KEEPALIVE:-130} --proxy-headers --forwarded-allow-ips='*'"]
