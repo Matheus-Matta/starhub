@@ -5,6 +5,7 @@ from decimal import Decimal
 import pytest
 
 from apps.loja.models import Cliente, Pedido, Servico
+from apps.loja.services.clientes import endereco_do_cliente
 from apps.loja.services.extras_pedido import extras
 from apps.starchats_loja import vinculos
 from apps.starchats_loja.contexto import coletando_avisos, usando_configuracao
@@ -12,6 +13,7 @@ from apps.starchats_loja.importar_catalogo import importar_produto
 from apps.starchats_loja.importar_pedidos import importar_pedido
 from apps.starchats_loja.tests.loja_falsa import (
     CONTATO,
+    ENDERECO,
     StarChatsFalso,
     configuracao,
     item,
@@ -134,6 +136,35 @@ def test_retirada_a_pagar_na_entrega_entra_para_separar_com_documento(loja):
     assert obj.status == Pedido.Status.PROCESSANDO
     assert obj.forma_pagamento_titulo == "Dinheiro na entrega"
     assert obj.paid_at is None and obj.shipping_method == "Retirada na loja"
+
+
+@pytest.mark.parametrize("enderecos", [
+    {"delivery_address": None, "billing_address": dict(ENDERECO)},
+    {"delivery_address": dict(ENDERECO), "billing_address": None},
+], ids=["so_cobranca", "so_entrega"])
+def test_mesmo_endereco_de_entrega_e_cobranca_preenche_os_dois(loja, enderecos):
+    """Marcado "mesmo endereco", o StarChats manda um so: a entrega ficava vazia no hub
+    e o ERP recebia o pedido sem para onde entregar."""
+    importar_produto(produto())
+
+    obj, _ = _importar(**enderecos)
+
+    assert obj.endereco_cobranca.address_line_1 == "Rua 3"
+    assert obj.endereco_entrega.address_line_1 == "Rua 3"
+    cliente = obj.cliente
+    assert endereco_do_cliente(cliente, "shipping").address_line_1 == "Rua 3"
+    assert endereco_do_cliente(cliente, "billing").address_line_1 == "Rua 3"
+
+
+def test_retirada_com_cobranca_nao_inventa_endereco_de_entrega(loja):
+    importar_produto(produto())
+
+    obj, _ = _importar(delivers=False, delivery_address=None,
+                       billing_address=dict(ENDERECO), freight=None, freight_value="0",
+                       total="94.80")
+
+    assert obj.endereco_cobranca.address_line_1 == "Rua 3"
+    assert obj.endereco_entrega is None
 
 
 def test_total_diferente_vira_aviso(loja):

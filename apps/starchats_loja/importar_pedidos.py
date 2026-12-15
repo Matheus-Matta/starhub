@@ -20,7 +20,7 @@ from apps.loja.services.servicos_automaticos import completar as servicos_automa
 from apps.loja.totais import recalcular_totais
 from apps.starchats_loja import vinculos
 from apps.starchats_loja.contexto import avisar
-from apps.starchats_loja.importar_cliente import cliente_do_pedido, contato, endereco
+from apps.starchats_loja.importar_cliente import cliente_do_pedido, contato, endereco, origens
 from apps.starchats_loja.importar_itens import gravar_itens
 from apps.starchats_loja.valores import data, valor
 
@@ -113,10 +113,7 @@ def _comprador(pedido, dados, do_contato):
     pedido.email = ((do_contato.get("email") or "").strip() or pedido.email)[:254]
     pedido.telefone = str(do_contato.get("phone_number") or pedido.telefone)[:30]
     pedido.cliente = cliente_do_pedido(dados, do_contato) or pedido.cliente
-    entrega = dados.get("delivery_address") or {}
-    cobranca = dados.get("billing_address") or {}
-    for tipo, origem in (("billing", cobranca if cobranca.get("street") else entrega),
-                         ("shipping", entrega)):
+    for tipo, origem in zip(("billing", "shipping"), origens(dados), strict=True):
         limpo = endereco(dados, origem, do_contato)
         # Retirada na loja nao tem rua: a cobranca leva nome, documento e telefone mesmo
         # assim (o ERP fatura por eles); a entrega fica sem endereco.

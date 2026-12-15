@@ -60,6 +60,18 @@ def _nomes(nome):
     return (partes[0] if partes else ""), (partes[1] if len(partes) > 1 else "")
 
 
+def origens(dados):
+    """(cobranca, entrega) do pedido. Com "mesmo endereco" marcado o StarChats manda so
+    um dos dois; o que faltar copia o outro. Retirada na loja fica sem entrega."""
+    entrega = dados.get("delivery_address") or {}
+    cobranca = dados.get("billing_address") or {}
+    if not cobranca.get("street"):
+        cobranca = entrega
+    if not entrega.get("street") and dados.get("delivers", True):
+        entrega = cobranca
+    return cobranca, entrega
+
+
 def endereco(dados, origem, do_contato):
     """Endereco no formato Woo do hub, sem vazio e cortado no tamanho da coluna."""
     origem = origem or {}
@@ -94,8 +106,7 @@ def cliente_do_pedido(dados, do_contato):
         obj = Cliente.objects.create(
             email=email, nome=primeiro[:150], sobrenome=ultimo[:150], origin=Origin.STARCHATS,
             telefone=telefone(do_contato.get("phone_number")), **docs)
-        for tipo, origem in (("billing", dados.get("billing_address")),
-                             ("shipping", dados.get("delivery_address"))):
+        for tipo, origem in zip(("billing", "shipping"), origens(dados), strict=True):
             limpo = endereco(dados, origem, do_contato)
             if limpo.get("address_1"):
                 gravar_endereco_do_cliente(obj, tipo, limpo)
